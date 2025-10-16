@@ -1,0 +1,148 @@
+# Step-by-step PowerShell (Windows) commands to install and run the bot
+
+# 1) Go to the project folder
+cd C:\POOL
+
+# 2) Create virtual env (option 1)
+py -3 -m venv .venv
+
+# 3) If step 2 fails — alternative
+python -m venv .venv
+
+# 4) If execution policy error — allow scripts for this session
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+
+# 5) Activate virtual env
+.\.venv\Scripts\Activate.ps1
+
+# 6) Upgrade pip
+python -m pip install --upgrade pip
+
+# 7) Install project dependencies
+pip install -r requirements.txt
+
+# 8) Create .env from example
+Copy-Item env.example .env
+
+# 9) (Optional) Edit .env with desired values
+# EXCHANGE=binance
+# SYMBOL=BTC/USDT
+# TIMEFRAME=1m
+# MODE=paper
+# API_KEY=
+# API_SECRET=
+# API_PASSWORD=
+# BASE_CURRENCY=USDT
+# START_BALANCE=1000
+# ORDER_SIZE_USD=50
+# LOG_LEVEL=INFO
+# LOG_FILE=C:\\POOL\\bot.log
+# LOG_ROTATION=10 MB
+# LOG_RETENTION=7 days
+# INTERVAL_SEC=60
+# ITERATIONS=1
+# FAST_SMA=10
+# SLOW_SMA=30
+# EMA_FAST=10
+# EMA_SLOW=30
+# RSI_PERIOD=14
+# RSI_BUY=30
+# RSI_SELL=70
+# MACD_FAST=12
+# MACD_SLOW=26
+# MACD_SIGNAL=9
+# BB_PERIOD=20
+# BB_STD=2
+# ST_ATR_PERIOD=10
+# ST_MULTIPLIER=3
+# ADX_PERIOD=14
+# ADX_THRESHOLD=20
+# STOCH_K=14
+# STOCH_D=3
+# STOCH_OVERBOUGHT=80
+# STOCH_OVERSOLD=20
+# FEE_RATE=0.0004
+# SLIPPAGE_BPS=2
+
+# 10) Run bot in paper mode for 3 iterations with 60s interval
+python -m bot.main --mode paper --exchange binance --symbol BTC/USDT --timeframe 1m --order-size-usd 50 --start-balance 1000 --interval-sec 60 --iterations 3
+
+# 11) Run again later (after terminal restart)
+.\.venv\Scripts\Activate.ps1
+python -m bot.main --mode paper --exchange binance --symbol BTC/USDT --timeframe 1m --order-size-usd 50 --start-balance 1000 --interval-sec 60 --iterations 3
+
+# 12) Deactivate virtual env (optional)
+deactivate  
+
+
+# Live mode commands
+ 
+# 13) Prepare .env for live mode (fill in real keys)
+# In .env set your exchange API keys and enable IP whitelist
+# API_KEY=YOUR_KEY
+# API_SECRET=YOUR_SECRET
+# (if required) API_PASSWORD=YOUR_PASSWORD
+
+# 14) Verify exchange supported by ccxt (should print True)
+python -c "import ccxt; print('binance' in ccxt.exchanges)"
+
+# 15) Run in live mode (basic, market orders)
+python -m bot.main --mode live --exchange binance --symbol BTC/USDT --timeframe 1m --order-size-usd 50 --interval-sec 60 --iterations 3
+
+# 16) Run backtest (PnL and max drawdown)
+python -m bot.main --mode backtest --exchange binance --symbol BTC/USDT --timeframe 1m
+
+# 17) Update project dependencies
+pip install -U -r requirements.txt
+
+# 18) Deactivate and remove venv (optional)
+deactivate
+Remove-Item -Recurse -Force .\.venv
+
+
+# Offline (mock) commands
+
+# 19) Run bot without exchange account (synthetic data)
+python -m bot.main --mode paper --exchange mock --symbol BTC/USDT --timeframe 1m --order-size-usd 50 --start-balance 1000 --interval-sec 10 --iterations 5
+
+# 23) Launch GUI
+python -m bot.gui.app
+
+# 24) Save API keys to system keyring (via GUI)
+# In GUI (right side) fill API Key/Secret/Password and click "Save API".
+
+# 25) Example: run DCA and Grid strategies (mock)
+python -m bot.main --mode paper --exchange mock --symbol BTC/USDT --timeframe 1m --strategy dca --dca-interval-bars 10 --interval-sec 10 --iterations 5
+python -m bot.main --mode paper --exchange mock --symbol BTC/USDT --timeframe 1m --strategy grid --grid-step-pct 1 --interval-sec 10 --iterations 5
+
+# 0) One‑click launch (recommended for beginners)
+run.bat
+
+# 26) Out‑of‑the‑box quick start: install and run GUI (via PowerShell)
+./install_and_run.ps1
+
+
+# Strategy launch examples (paper, offline mock)
+
+# 20) SuperTrend
+python -m bot.main --mode paper --exchange mock --symbol BTC/USDT --timeframe 1m --strategy supertrend --st-atr-period 10 --st-multiplier 3 --interval-sec 10 --iterations 5
+
+# 21) ADX
+python -m bot.main --mode paper --exchange mock --symbol BTC/USDT --timeframe 1m --strategy adx --adx-period 14 --adx-threshold 20 --interval-sec 10 --iterations 5
+
+# 22) Stochastic
+python -m bot.main --mode paper --exchange mock --symbol BTC/USDT --timeframe 1m --strategy stochastic --stoch-k 14 --stoch-d 3 --stoch-overbought 80 --stoch-oversold 20 --interval-sec 10 --iterations 5
+
+# 27) Publish to GitHub (sources + release)
+# 27.1) Init repository and push
+#   git init
+#   git add .
+#   git commit -m "Initial release v0.1.0"
+#   git branch -M main
+#   git remote add origin https://github.com/YOUR_ACCOUNT/REPO_NAME.git
+#   git push -u origin main
+# 27.2) Build release archive
+#   ./build_release.ps1 -Version 0.1.0
+# 27.3) Create GitHub release and upload asset (via API)
+#   $env:GITHUB_TOKEN = "<token>"
+#   ./publish_release.ps1 -Repo "YOUR_ACCOUNT/REPO_NAME" -Version 0.1.0 -Token $env:GITHUB_TOKEN

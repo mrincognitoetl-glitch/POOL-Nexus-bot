@@ -1,0 +1,17 @@
+# Virtual env and caches
+.venv/
+__pycache__/
+*.pyc
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Logs and local configs
+*.log
+.env
+
+# Release artifacts
+*.zip
+
+
